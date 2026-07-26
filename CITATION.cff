@@ -1,0 +1,75 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "Gas terminal velocity from MIRO/Rosetta data using neural network approach"
+abstract: >-
+  Reference implementation of a neural-network retrieval of cometary gas terminal
+  velocity from MIRO/Rosetta spectra of comet 67P/Churyumov-Gerasimenko, trained
+  on non-LTE radiative-transfer simulations.
+authors:
+  - family-names: Rezac
+    given-names: L.
+    affiliation: Max-Planck-Institut für Sonnensystemforschung
+    email: rezac@mps.mpg.de
+  - family-names: Zorzi
+    given-names: A.
+    affiliation: Max-Planck-Institut für Sonnensystemforschung
+  - family-names: Hartogh
+    given-names: P.
+    affiliation: Max-Planck-Institut für Sonnensystemforschung
+  - family-names: Pinzón-Rodríguez
+    given-names: O.
+    affiliation: Physikalisches Institut, University of Bern
+  - family-names: Marshall
+    given-names: D.
+    affiliation: German Remote Sensing Data Center (DFD), DLR
+  - family-names: Biver
+    given-names: N.
+    affiliation: LESIA, Observatoire de Paris
+  - family-names: Bockelée-Morvan
+    given-names: D.
+    affiliation: LESIA, Observatoire de Paris
+  - family-names: Crovisier
+    given-names: J.
+    affiliation: LESIA, Observatoire de Paris
+  - family-names: Ip
+    given-names: W. H.
+    affiliation: National Central University, Taiwan
+  - family-names: Gulkis
+    given-names: S.
+    affiliation: JPL/California Institute of Technology
+license: MIT
+keywords:
+  - comets
+  - 67P/Churyumov-Gerasimenko
+  - neural networks
+  - radiative transfer
+  - spectroscopy
+preferred-citation:
+  type: article
+  title: "Gas terminal velocity from MIRO/Rosetta data using neural network approach"
+  authors:
+    - family-names: Rezac
+      given-names: L.
+    - family-names: Zorzi
+      given-names: A.
+    - family-names: Hartogh
+      given-names: P.
+    - family-names: Pinzón-Rodríguez
+      given-names: O.
+    - family-names: Marshall
+      given-names: D.
+    - family-names: Biver
+      given-names: N.
+    - family-names: Bockelée-Morvan
+      given-names: D.
+    - family-names: Crovisier
+      given-names: J.
+    - family-names: Ip
+      given-names: W. H.
+    - family-names: Gulkis
+      given-names: S.
+  journal: "Astronomy & Astrophysics"
+  volume: 648
+  start: A21
+  year: 2021
+  doi: 10.1051/0004-6361/202039427

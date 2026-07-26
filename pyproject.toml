@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miro-nn"
+version = "1.0.0"
+description = "Neural-network retrieval of cometary gas terminal velocity from MIRO/Rosetta spectra"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { file = "LICENSE" }
+authors = [
+    { name = "A. Zorzi" },
+    { name = "L. Rezac" },
+]
+keywords = ["comets", "radiative-transfer", "neural-networks", "spectroscopy", "rosetta"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
+dependencies = [
+    "numpy>=1.22",
+    "scipy>=1.7",
+    "matplotlib>=3.5",
+    "keras>=2.11",
+]
+
+[project.optional-dependencies]
+tensorflow = ["tensorflow>=2.11"]
+netcdf = ["netCDF4>=1.5"]
+
+[project.urls]
+Paper = "https://doi.org/10.1051/0004-6361/202039427"
+
+[tool.setuptools]
+packages = ["miro_nn"]

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+venv/
+.venv/
+env/
+
+# Data — never commit observational data or the non-LTE training set.
+# See docs/DATA.md for how to obtain it.
+data/
+*.nc
+*.data
+*.dat
+
+# Trained models
+*.h5
+*.keras
+
+# Pipeline output
+output_files/
+output_PCA/
+
+# Generated figures, except the demo figure the README links to
+figures/*
+!figures/synthetic_demo.png
+
+# Local reference copy of the pre-cleanup scripts, kept out of the repo
+.originals/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
