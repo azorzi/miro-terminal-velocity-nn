@@ -12,6 +12,19 @@ import os
 import keras
 
 
+def seed_everything(seed):
+    """Seed Python, NumPy and the Keras backend together.
+
+    Seeding NumPy alone is not enough for a reproducible run: the network's
+    initial weights come from the backend's own generator, so two runs with the
+    same data seed would still train different models. `None` leaves all
+    generators untouched.
+    """
+    if seed is None:
+        return
+    keras.utils.set_random_seed(int(seed))
+
+
 def build_inverse_mlp(n_input, hidden=(28, 28), learning_rate=1e-3):
     """Spectrum -> terminal velocity.
 

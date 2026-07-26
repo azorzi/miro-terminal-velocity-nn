@@ -17,18 +17,15 @@ import time
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 
 # Allow running straight from a checkout, without `pip install -e .` first.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from miro_nn import preprocess, synthetic  # noqa: E402
-from miro_nn.models import build_inverse_mlp  # noqa: E402
+from miro_nn import TOLERANCE, preprocess, synthetic  # noqa: E402
+from miro_nn.models import build_inverse_mlp, seed_everything  # noqa: E402
 from miro_nn.utils import smooth_box  # noqa: E402
-
-# The paper counts a retrieval as correct when it lands within 30 m/s of truth.
-TOLERANCE = 0.03
 
 
 def build_inputs(clean, noisy, fwhm_fraction):
@@ -75,6 +72,7 @@ def main():
     args = parser.parse_args()
 
     start = time.time()
+    seed_everything(args.seed)
     rng = np.random.default_rng(args.seed)
 
     print(f"Generating {args.n_samples} synthetic spectra "

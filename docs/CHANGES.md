@@ -107,9 +107,14 @@ These were defects in the original code, not stylistic choices.
    refuses to clobber an existing file without `--overwrite`.
 
 6. **Hardcoded parameters became command-line arguments.** Isotope, months,
-   paths, epochs, batch size, sample count, noise level and random seed were all
-   edited in place between runs. Seeding is now explicit, so runs are
-   reproducible.
+   paths, epochs, batch size, sample count and noise level were all edited in
+   place between runs.
+
+7. **Runs are reproducible.** Nothing was seeded originally, so no run could be
+   repeated. `--seed` now goes through `keras.utils.set_random_seed`, which seeds
+   the backend generator as well as NumPy's -- seeding NumPy alone is not enough,
+   because the initial network weights come from the backend and two runs would
+   still train different models.
 
 ## API modernisation
 

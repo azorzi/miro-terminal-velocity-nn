@@ -39,7 +39,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from miro_nn import ALL_MONTHS, TOLERANCE, preprocess  # noqa: E402
 from miro_nn.miro_io import readNCavg  # noqa: E402
-from miro_nn.models import build_inverse_mlp, load_model, save_model  # noqa: E402
+from miro_nn.models import (  # noqa: E402
+    build_inverse_mlp, load_model, save_model, seed_everything,
+)
 from miro_nn.utils import fwhm_window, normalize_core, smooth_box  # noqa: E402
 
 
@@ -252,6 +254,7 @@ def main():
     if args.train_dir is None:
         args.train_dir = f"data/fwd_olga_all_{args.isotope}"
 
+    seed_everything(args.seed)
     rng = np.random.default_rng(args.seed)
     start = time.time()
     for month in args.months:

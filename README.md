@@ -51,11 +51,15 @@ Runs in about 10 seconds on a laptop CPU and writes
 
 ![synthetic demo](figures/synthetic_demo.png)
 
-On this toy problem the network reaches ~39 m/s RMSE against ~152 m/s for the
-line-minimum estimator — a ~4× improvement, which is the qualitative point the
-paper makes on real data. The absolute numbers are not comparable to the
-published ones: the toy spectra are harsher (1 K noise per channel, deliberately
-degenerate flat cores) and are not physical line profiles.
+On this toy problem the network reaches **36 m/s RMSE against 152 m/s** for the
+line-minimum estimator — a 4× improvement, which is the qualitative point the
+paper makes on real data. Runs are seeded, so those numbers reproduce exactly;
+pass `--seed` to vary them.
+
+The absolute values are not comparable to the published ones. The toy spectra
+are deliberately harsher (1 K noise per channel, strongly degenerate flat cores)
+and are not physical line profiles, so the demo shows that the method works, not
+how well it works on MIRO data.
 
 ## Pipeline
 

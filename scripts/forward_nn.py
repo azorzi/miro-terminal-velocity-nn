@@ -28,7 +28,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from miro_nn.forward import (  # noqa: E402
     load_atmospheres, load_spectra, panel_figure, score,
 )
-from miro_nn.models import build_forward_mlp, load_model, save_model  # noqa: E402
+from miro_nn.models import (  # noqa: E402
+    build_forward_mlp, load_model, save_model, seed_everything,
+)
 
 
 def main():
@@ -50,6 +52,7 @@ def main():
     args = parser.parse_args()
 
     start = time.time()
+    seed_everything(args.seed)
     rng = np.random.default_rng(args.seed)
 
     files = sorted(glob.glob(os.path.join(args.data_dir, args.pattern)))
