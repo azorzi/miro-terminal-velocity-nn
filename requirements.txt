@@ -1,12 +1,15 @@
-# Runtime dependencies.
+# Runtime dependencies for the default (PyTorch) backend.
 #
-# Lower bounds are the versions this code was developed against; it uses only
-# API surface common to Keras 2.11+ and Keras 3, so either major version works.
 # Verified on the exact set pinned in requirements-verified.txt.
 
 numpy>=1.22
 scipy>=1.7
 matplotlib>=3.5
-keras>=2.11
-tensorflow>=2.11          # Keras backend; JAX or PyTorch also work under Keras 3
+torch>=1.13               # default backend
 netCDF4>=1.5              # only needed to read measured MIRO data
+
+# Optional Keras backend, used with --backend keras. Uncomment to enable, or
+# install the extra:  pip install -e '.[keras]'
+#
+# keras>=2.11
+# tensorflow>=2.11

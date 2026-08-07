@@ -38,6 +38,7 @@ import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from miro_nn import ALL_MONTHS, TOLERANCE, preprocess  # noqa: E402
+from miro_nn.backends import BACKEND_NAMES, DEFAULT_BACKEND  # noqa: E402
 from miro_nn.miro_io import readNCavg  # noqa: E402
 from miro_nn.models import (  # noqa: E402
     build_inverse_mlp, load_model, save_model, seed_everything,
@@ -169,9 +170,12 @@ def process_month(month, args, rng):
         if args.mode == "bootstrap" or model is None:
             if args.model_path and os.path.exists(args.model_path) and args.mode == "single":
                 print(f"  loading {args.model_path}")
-                model = load_model(args.model_path)
+                model = load_model(args.model_path, device=args.device)
             else:
-                model = build_inverse_mlp(n_input=x_train.shape[1])
+                model = build_inverse_mlp(
+                    n_input=x_train.shape[1],
+                    backend=args.backend, device=args.device,
+                )
                 if sample == 0:
                     model.summary()
                 model.fit(
@@ -249,12 +253,16 @@ def main():
     parser.add_argument("--overwrite", action="store_true",
                         help="allow --model-path to replace an existing file")
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--backend", choices=list(BACKEND_NAMES), default=None,
+                        help=f"framework to train with (default: {DEFAULT_BACKEND})")
+    parser.add_argument("--device", default="auto",
+                        help="torch device: auto, cpu, cuda, mps (ignored by keras)")
     args = parser.parse_args()
 
     if args.train_dir is None:
         args.train_dir = f"data/fwd_olga_all_{args.isotope}"
 
-    seed_everything(args.seed)
+    seed_everything(args.seed, args.backend)
     rng = np.random.default_rng(args.seed)
     start = time.time()
     for month in args.months:

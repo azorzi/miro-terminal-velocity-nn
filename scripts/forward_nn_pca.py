@@ -24,6 +24,7 @@ import numpy as np  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from miro_nn.backends import BACKEND_NAMES, DEFAULT_BACKEND  # noqa: E402
 from miro_nn.forward import (  # noqa: E402
     load_atmospheres, load_spectra, panel_figure, score,
 )
@@ -71,10 +72,14 @@ def main():
     parser.add_argument("--noise", type=float, default=1.0)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--backend", choices=list(BACKEND_NAMES), default=None,
+                        help=f"framework to train with (default: {DEFAULT_BACKEND})")
+    parser.add_argument("--device", default="auto",
+                        help="torch device: auto, cpu, cuda, mps (ignored by keras)")
     args = parser.parse_args()
 
     start = time.time()
-    seed_everything(args.seed)
+    seed_everything(args.seed, args.backend)
     rng = np.random.default_rng(args.seed)
 
     files = sorted(glob.glob(os.path.join(args.data_dir, args.pattern)))
@@ -107,10 +112,13 @@ def main():
                  os.path.join(args.outdir, f"fwd_pca_basis_{args.isotope}.png"))
 
     if args.load:
-        model = load_model(args.load)
+        model = load_model(args.load, device=args.device)
         model.summary()
     else:
-        model = build_forward_mlp(n_input=x_train.shape[1], n_output=args.n_components)
+        model = build_forward_mlp(
+            n_input=x_train.shape[1], n_output=args.n_components,
+            backend=args.backend, device=args.device,
+        )
         model.summary()
         print(f"training for {args.epochs} epochs...")
         model.fit(x_train, coefficients, epochs=args.epochs,

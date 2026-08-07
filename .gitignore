@@ -19,6 +19,8 @@ data/
 # Trained models
 *.h5
 *.keras
+*.pt
+*.pth
 
 # Pipeline output
 output_files/

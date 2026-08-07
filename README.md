@@ -1,5 +1,10 @@
 # Gas terminal velocity from MIRO/Rosetta data with neural networks
 
+[![tests](https://github.com/azorzi/miro-terminal-velocity-nn/actions/workflows/tests.yml/badge.svg)](https://github.com/azorzi/miro-terminal-velocity-nn/actions/workflows/tests.yml)
+[![DOI](https://img.shields.io/badge/DOI-10.1051%2F0004--6361%2F202039427-blue)](https://doi.org/10.1051/0004-6361/202039427)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.8%2B-blue)
+
 Reference implementation of the retrieval described in:
 
 > L. Rezac, **A. Zorzi**, P. Hartogh, O. Pinzón-Rodríguez, D. Marshall, N. Biver,
@@ -51,9 +56,9 @@ Runs in about 10 seconds on a laptop CPU and writes
 
 ![synthetic demo](figures/synthetic_demo.png)
 
-On this toy problem the network reaches **36 m/s RMSE against 152 m/s** for the
+On this toy problem the network reaches **~37 m/s RMSE against 152 m/s** for the
 line-minimum estimator — a 4× improvement, which is the qualitative point the
-paper makes on real data. Runs are seeded, so those numbers reproduce exactly;
+paper makes on real data. Runs are seeded, so the numbers reproduce exactly;
 pass `--seed` to vary them.
 
 The absolute values are not comparable to the published ones. The toy spectra
@@ -101,8 +106,9 @@ how well it works on MIRO data.
 | [`scripts/pca_baseline.py`](scripts/pca_baseline.py) | Non-network cross-check: template shifting in a PCA basis. |
 | [`scripts/make_figures.py`](scripts/make_figures.py) | Validation figures. |
 
-Every script takes `--help`. The library code lives in
-[`miro_nn/`](miro_nn/) — preprocessing, network definitions, I/O.
+Every script takes `--help`. The library code lives in [`miro_nn/`](miro_nn/) —
+preprocessing, network definitions, I/O, and the interchangeable
+[`backends/`](miro_nn/backends/).
 
 ### Running on real data
 
@@ -134,8 +140,9 @@ noise-free profile and then applied to the noisy one, so noise perturbs values
 inside the window without moving the window itself.
 
 **Architecture.** Four layers (input, two hidden ×28, linear output), MSE loss,
-Adam. Small on purpose: the input is ~171 channels of a smooth profile with one
-degree of freedom that matters, and a larger network mostly memorizes noise.
+Adam — 5,657 parameters. Small on purpose: the input is ~171 channels of a smooth
+profile with one degree of freedom that matters, and a larger network mostly
+memorizes noise.
 
 **Choosing between the transitions.** The ¹⁸O line is optically thinner and
 tracks the Doppler shift more directly, so it is preferred whenever it is
@@ -144,23 +151,50 @@ noise-dominated). Otherwise the ¹⁶O line is used, flagged by its own retrieva
 scatter. See `classify()` in
 [`scripts/write_velocity_table.py`](scripts/write_velocity_table.py).
 
+## Backends: PyTorch or Keras
+
+The networks are small dense regressors, so nothing about the science depends on
+the framework. Both are implemented behind one interface and are interchangeable
+per invocation:
+
+```bash
+python scripts/train_inverse_nn.py --isotope 16          # PyTorch (default)
+python scripts/train_inverse_nn.py --isotope 16 --backend keras
+```
+
+`MIRO_NN_BACKEND=keras` sets the default globally. `--device` selects the torch
+device (`auto`, `cpu`, `cuda`, `mps`); `auto` resolves to CUDA when present and
+CPU otherwise — with a few thousand parameters, Apple's MPS dispatch overhead
+outweighs the parallelism, so CPU is genuinely faster here.
+
+To keep the two honestly comparable, the PyTorch backend matches Keras' defaults
+rather than accepting PyTorch's: N(0, 0.05) initialization on the first layer and
+Glorot uniform after, zero biases, and Adam with `eps=1e-7` instead of `1e-8`.
+`tests/test_backends.py` asserts both reach comparable accuracy, so a porting
+slip — wrong activation, missing bias, mismatched learning rate — fails the
+build. On the demo they land within ~1 m/s of each other, and PyTorch is about
+30% faster on CPU.
+
+Model files record their backend by extension: `.pt` for PyTorch, `.keras`/`.h5`
+for Keras. `load_model()` infers it, and saving through the wrong extension is
+an error rather than a silent corruption.
+
+Keras itself is a standalone multi-backend library (TensorFlow, JAX or PyTorch);
+this code uses only the API surface common to Keras 2.11+ and Keras 3.
+
 ## Install
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt          # PyTorch backend
+pip install -e '.[keras]'                # add the optional Keras backend
 ```
 
-Optionally `pip install -e .` to import `miro_nn` from anywhere; the scripts add
-the repository root to `sys.path` themselves, so this is not required.
+`pip install -e .` lets you import `miro_nn` from anywhere; the scripts add the
+repository root to `sys.path` themselves, so it is not required.
 
-Keras 3 is a standalone multi-backend library (TensorFlow, JAX or PyTorch); this
-code uses only the API surface common to Keras 2.11+ and Keras 3, so either
-works.
-
-**Verified on** Python 3.8.5, Keras 2.11.0, TensorFlow 2.11.0, NumPy 1.22.4,
-SciPy 1.7.3, matplotlib 3.7.5, netCDF4 1.5.6 — the full test suite and the demo
-pass. The code targets current Keras 3 as well but has not been executed against
-it; please open an issue if you hit a difference.
+**Verified on** Python 3.8.5 / macOS with torch 2.2.2 and keras 2.11.0 (both
+backends, full suite and demo), and in CI on Python 3.10 and 3.12 with current
+torch 2.x and keras 3.12 / TensorFlow 2.21.
 
 ## Tests
 
@@ -168,9 +202,14 @@ it; please open an issue if you hit a difference.
 python -m unittest discover -s tests -t .
 ```
 
-22 tests, about 25 seconds. `tests/test_utils.py` covers the numerical helpers;
-`tests/test_pipeline.py` generates a miniature stand-in dataset and runs all
-three production stages end to end, checking every intermediate file format.
+48 tests, about 20 seconds with both backends installed.
+
+| File | Covers |
+|---|---|
+| `tests/test_utils.py` | Numerical helpers: smoothing, core windowing, normalization, integration, I/O. |
+| `tests/test_backends.py` | The backend contract, seeding, save/load round trips, and cross-backend accuracy agreement. Backends whose framework is absent are skipped, not failed. |
+| `tests/test_pipeline.py` | Generates a miniature stand-in dataset and runs all three production stages end to end, checking every intermediate file format. |
+
 That integration test is also the only automated check on the reconstructed
 netCDF reader — see below.
 

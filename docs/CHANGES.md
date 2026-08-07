@@ -116,6 +116,36 @@ These were defects in the original code, not stylistic choices.
    because the initial network weights come from the backend and two runs would
    still train different models.
 
+## PyTorch port (2026)
+
+The framework was made a swappable implementation detail rather than a hard
+dependency, with PyTorch as the default.
+
+* `miro_nn/models.py` is now a backend-agnostic facade. The concrete
+  implementations live in `miro_nn/backends/torch_backend.py` and
+  `keras_backend.py`, selected with `--backend` or `MIRO_NN_BACKEND`. Backend
+  modules are imported lazily, so one framework installed is enough.
+* The PyTorch backend presents a Keras-shaped interface (`fit`, `predict`,
+  `summary`, `save`) so the pipeline scripts are unchanged apart from passing the
+  backend through.
+* **Keras defaults were matched deliberately**, not left at PyTorch's own, so a
+  backend switch does not quietly change the model: N(0, 0.05) initialization on
+  the first layer and Glorot uniform after, zero biases, Adam with `eps=1e-7`
+  rather than `1e-8`, mean-reduction MSE, and per-epoch batch shuffling.
+* `--device` selects the torch device. `auto` resolves to CUDA when available and
+  CPU otherwise, deliberately *not* to Apple MPS: at a few thousand parameters
+  the per-kernel dispatch overhead there exceeds the gain.
+* Model files identify their backend by extension -- `.pt` for PyTorch,
+  `.keras`/`.h5` for Keras. `load_model()` infers it; saving through the wrong
+  extension raises `TypeError` rather than silently writing a broken file.
+* `tests/test_backends.py` (26 tests) pins the contract: interface, output
+  shapes, loss actually decreasing, reproducibility under a seed, save/load round
+  trips, parameter-count parity, and cross-backend accuracy agreement. On the
+  demo the two land within ~1 m/s of each other, with PyTorch about 30% faster
+  on CPU.
+* Keras moved to an optional extra (`pip install -e '.[keras]'`). CI installs
+  both and runs the whole suite plus the demo on each.
+
 ## API modernisation
 
 * `scipy.integrate.simps(y, x, even='first')` → `simpson(y, x=x)`. Both the old

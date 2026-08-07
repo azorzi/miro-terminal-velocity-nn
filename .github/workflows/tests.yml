@@ -25,18 +25,26 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          # CPU-only torch wheels: the default index pulls the ~2.5 GB CUDA build.
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy scipy matplotlib netCDF4
+          # Optional Keras backend, so the cross-backend tests actually run.
+          pip install keras tensorflow-cpu
 
       - name: Report versions
         run: |
-          python -c "import keras, numpy, scipy; print('keras', keras.__version__)"
-          python -c "import tensorflow as tf; print('tensorflow', tf.__version__)"
+          python -c "import torch; print('torch', torch.__version__)"
+          python -c "import keras; print('keras', keras.__version__)"
+          python -c "from miro_nn.backends import available_backends as a; print('backends', a())"
 
-      - name: Unit tests
+      - name: Unit tests (both backends)
         run: python -m unittest discover -s tests -t . -v
 
-      - name: Synthetic demo
-        run: python demo/synthetic_demo.py --n-samples 400 --epochs 60
+      - name: Synthetic demo on PyTorch
+        run: python demo/synthetic_demo.py --backend torch --n-samples 400 --epochs 60
+
+      - name: Synthetic demo on Keras
+        run: python demo/synthetic_demo.py --backend keras --n-samples 400 --epochs 60
 
       - name: Check every entry point loads
         run: |
